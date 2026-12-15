@@ -33,6 +33,175 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 .spi-text{color:var(--muted);font-size:16px;line-height:1.55;min-height:44px;padding:2px 0}
 @media(max-width:650px){.sp-selection-row{grid-template-columns:1fr;gap:12px}.spi-text{font-size:15px}}
 </style>
+
+<style id="responsive-device-support">
+/* Paparan responsif untuk PC, laptop, tablet dan telefon */
+html { width:100%; max-width:100%; overflow-x:hidden; }
+body { width:100%; max-width:100%; margin:0; overflow-x:hidden; }
+*, *::before, *::after { box-sizing:border-box; }
+img, svg, video, canvas { max-width:100%; }
+.wrap, main, header, .panel, .question, .result { min-width:0; }
+select, input, textarea, button { max-width:100%; }
+select, input, textarea { min-width:0; }
+button { min-height:44px; touch-action:manipulation; }
+@media (min-width:651px) and (max-width:1024px) {
+  .wrap { width:100%; max-width:100%; padding:18px; }
+  .panel, .question, .result { padding:18px; }
+}
+@media (max-width:650px) {
+  html, body { font-size:16px; }
+  .wrap { width:100%; max-width:100%; padding:12px; }
+  header { padding:22px 14px; }
+  .panel, .question, .result { width:100%; margin:12px 0; padding:15px; border-radius:14px; }
+  .row { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+  .row > * { width:100%; min-width:0; flex:1 1 auto; }
+  .sp-selection-row { grid-template-columns:minmax(0,1fr); }
+  select, input, textarea { width:100%; font-size:16px; }
+  button { min-height:46px; }
+  .options { grid-template-columns:minmax(0,1fr); }
+  .options button { width:100%; white-space:normal; overflow-wrap:anywhere; text-align:left; }
+  .sets { gap:8px; }
+  .sets button { flex:1 1 30%; min-width:0; }
+  .score { font-size:36px; }
+  footer { padding:16px 10px; overflow-wrap:anywhere; }
+
+  /* Paparan log masuk: imej memenuhi skrin telefon dan medan kekal boleh disentuh */
+  .login-screen {
+    position:relative;
+    inset:auto;
+    width:100%;
+    height:100svh;
+    min-height:560px;
+    overflow:hidden;
+    display:block;
+  }
+  .login-art {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+  }
+  .login-overlay { position:absolute; inset:0; }
+  .login-form {
+    left:12%;
+    top:62%;
+    width:76%;
+    height:25%;
+  }
+  .login-form input {
+    left:5%;
+    top:0;
+    width:90%;
+    height:42%;
+    min-height:42px;
+    font-size:clamp(16px,4vw,21px);
+    letter-spacing:2px;
+    padding:8px;
+  }
+  .login-form button {
+    left:20%;
+    top:52%;
+    width:60%;
+    height:40%;
+    min-height:44px;
+    font-size:clamp(16px,4.5vw,22px);
+  }
+  .login-credit {
+    bottom:1.2%;
+    font-size:clamp(12px,3vw,17px);
+    letter-spacing:.6px;
+  }
+}
+@media (max-width:360px) {
+  .wrap { padding:9px; }
+  .panel, .question, .result { padding:12px; }
+  .login-form { left:9%; width:82%; }
+}
+</style>
+
+
+<style id="login-mobile-alignment-fix">
+/* Selaraskan borang sebenar tepat di atas ruang input/butang dalam ilustrasi */
+@media (max-width:650px) {
+  .login-screen {
+    position:fixed !important;
+    inset:0 !important;
+    width:100vw !important;
+    height:100svh !important;
+    min-height:0 !important;
+    display:block !important;
+    overflow:hidden !important;
+    background:#65c7f4 !important;
+  }
+  .login-art {
+    position:absolute !important;
+    left:50% !important;
+    top:50% !important;
+    width:100vw !important;
+    height:auto !important;
+    max-width:none !important;
+    max-height:none !important;
+    margin:0 !important;
+    object-fit:contain !important;
+    transform:translate(-50%,-50%) !important;
+  }
+  /* Ilustrasi 16:9; overlay menggunakan bingkai sama seperti ilustrasi */
+  .login-overlay {
+    position:absolute !important;
+    left:50% !important;
+    top:50% !important;
+    width:100vw !important;
+    height:56.25vw !important;
+    inset:auto !important;
+    transform:translate(-50%,-50%) !important;
+    pointer-events:none !important;
+  }
+  .login-form {
+    position:absolute !important;
+    left:27.5% !important;
+    top:63.7% !important;
+    width:45% !important;
+    height:23% !important;
+    margin:0 !important;
+    pointer-events:auto !important;
+  }
+  .login-form input {
+    left:14% !important;
+    top:0 !important;
+    width:72% !important;
+    height:39% !important;
+    min-height:0 !important;
+    font-size:clamp(11px,2vw,18px) !important;
+    padding:2px 5px !important;
+    border-width:2px !important;
+    border-radius:10px !important;
+    letter-spacing:3px !important;
+  }
+  .login-form input::placeholder {
+    font-size:clamp(9px,1.65vw,15px) !important;
+    letter-spacing:0 !important;
+  }
+  .login-form button {
+    left:28% !important;
+    top:49% !important;
+    width:44% !important;
+    height:42% !important;
+    min-height:0 !important;
+    padding:0 4px !important;
+    font-size:clamp(11px,2vw,18px) !important;
+  }
+  .login-credit {
+    position:absolute !important;
+    left:0 !important;
+    right:0 !important;
+    bottom:1.2% !important;
+    font-size:clamp(11px,2.8vw,16px) !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <section id="loginScreen" class="login-screen" aria-label="Paparan masuk portal">
