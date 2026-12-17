@@ -314,6 +314,66 @@ button { min-height:44px; touch-action:manipulation; }
 }
 </style>
 
+
+<style id="stable-login-layout">
+  #loginScreen[hidden], #portalContent[hidden], #portalContent.hidden { display:none !important; }
+  #loginScreen.login-screen:not([hidden]) {
+    position:relative !important; inset:auto !important;
+    display:flex !important; flex-direction:column !important;
+    align-items:center !important; justify-content:flex-start !important;
+    width:100% !important; min-height:100svh !important; height:auto !important;
+    overflow:visible !important; padding:0 0 18px !important;
+    background:#65c7f4 !important;
+  }
+  #loginScreen .login-art {
+    display:block !important; position:relative !important;
+    width:100% !important; max-width:900px !important;
+    height:auto !important; max-height:calc(100svh - 175px) !important;
+    object-fit:contain !important; margin:0 auto !important;
+  }
+  #loginScreen .login-controls-wrap {
+    position:relative !important; width:min(92%,440px) !important;
+    margin:8px auto 0 !important; display:flex !important;
+    flex-direction:column !important; align-items:stretch !important; gap:8px !important;
+  }
+  #loginScreen .login-form {
+    position:relative !important; inset:auto !important; left:auto !important; top:auto !important;
+    display:flex !important; flex-direction:column !important; align-items:stretch !important;
+    width:100% !important; height:auto !important; margin:0 !important; padding:12px !important;
+    gap:8px !important; background:#fff !important; border:3px solid #2856a5 !important;
+    border-radius:16px !important; pointer-events:auto !important;
+  }
+  #loginScreen .login-form label {
+    position:static !important; display:block !important; text-align:center !important;
+    color:#153b83 !important; font-weight:800 !important;
+  }
+  #loginScreen .login-form input {
+    position:static !important; width:100% !important; height:44px !important;
+    min-height:44px !important; padding:8px 12px !important; text-align:center !important;
+    font-size:17px !important; border:2px solid #2856a5 !important; border-radius:10px !important;
+  }
+  #loginScreen .login-form button {
+    position:static !important; width:min(70%,300px) !important; height:46px !important;
+    min-height:46px !important; margin:0 auto !important; padding:8px 16px !important;
+    border:0 !important; border-radius:999px !important; color:#fff !important;
+    background:linear-gradient(180deg,#ff4bb0,#df087f) !important;
+    font-size:20px !important; font-weight:900 !important;
+  }
+  #loginScreen #loginError { position:static !important; margin:0 !important; text-align:center !important; }
+  #loginScreen .login-credit {
+    position:static !important; margin:4px auto 0 !important; text-align:center !important;
+    color:#123b83 !important; font-size:15px !important; font-weight:900 !important;
+  }
+  #portalContent:not([hidden]):not(.hidden) { display:block !important; visibility:visible !important; }
+  @media(max-width:650px) {
+    #loginScreen .login-art { max-width:100% !important; max-height:none !important; }
+    #loginScreen .login-controls-wrap { width:90% !important; margin-top:10px !important; }
+    #loginScreen .login-form { padding:12px !important; }
+    #loginScreen .login-form input { height:48px !important; min-height:48px !important; font-size:16px !important; }
+    #loginScreen .login-form button { height:48px !important; min-height:48px !important; font-size:19px !important; }
+  }
+</style>
+
 </head>
 <body>
 <section id="loginScreen" class="login-screen" aria-label="Paparan masuk portal">
@@ -323,7 +383,7 @@ button { min-height:44px; touch-action:manipulation; }
       <label for="secretCode">Masukkan Kod Rahsia</label>
       <input id="secretCode" type="password" inputmode="numeric" maxlength="10"
              placeholder="Masukkan kod rahsia" aria-label="Masukkan kod rahsia" required>
-      <button type="button" id="startPortalButton" onclick="startPortal()">MASUK</button>
+      <button type="submit" id="startPortalButton">MASUK</button>
       <p id="loginError" role="alert" aria-live="polite"></p>
     </form>
     <div class="login-credit">CIKGU NAYAN @ 2027</div>
@@ -440,70 +500,55 @@ $("sp").addEventListener("change",load);document.querySelectorAll("[data-set]").
 }
 </style>
 <script>
-window.startPortal = function () {
-  var input = document.getElementById('secretCode');
-  var error = document.getElementById('loginError');
-  var login = document.getElementById('loginScreen');
-  var portal = document.getElementById('portalContent');
+(function () {
+  function startPortal(event) {
+    if (event) event.preventDefault();
 
-  if (!input || !login || !portal) {
-    alert('Ralat paparan. Sila muat semula halaman.');
-    return false;
-  }
+    var input = document.getElementById('secretCode');
+    var error = document.getElementById('loginError');
+    var login = document.getElementById('loginScreen');
+    var portal = document.getElementById('portalContent');
 
-  if (String(input.value || '').trim() !== '42027') {
-    if (error) error.textContent = 'Kod rahsia tidak tepat. Sila cuba lagi.';
-    input.value = '';
-    input.focus();
-    return false;
-  }
-
-  if (error) error.textContent = '';
-
-  // Buang halaman log masuk daripada paparan selepas kod disahkan.
-  login.hidden = true;
-  login.setAttribute('aria-hidden', 'true');
-  login.style.cssText = 'display:none!important';
-
-  // Paparkan halaman pemilihan secara terus.
-  portal.hidden = false;
-  portal.removeAttribute('hidden');
-  portal.classList.remove('hidden');
-  portal.style.cssText = 'display:block!important;visibility:visible!important;opacity:1!important';
-
-  // Pastikan hanya panel pilihan Bidang/Topik/SK/SP muncul dahulu.
-  ['setSelector', 'quiz', 'result', 'portalFooter'].forEach(function(id) {
-    var node = document.getElementById(id);
-    if (node) {
-      node.hidden = true;
-      node.classList.add('hidden');
-      node.style.cssText = 'display:none!important';
+    if (!input || !login || !portal) {
+      if (error) error.textContent = 'Paparan tidak dapat dimuatkan. Sila muat semula halaman.';
+      return;
     }
-  });
 
-  input.value = '';
-  window.scrollTo(0, 0);
-  return false;
-};
+    if (String(input.value || '').trim() !== '42027') {
+      if (error) error.textContent = 'Kod rahsia tidak tepat. Sila cuba lagi.';
+      input.value = '';
+      input.focus();
+      return;
+    }
 
-document.addEventListener('DOMContentLoaded', function () {
-  var form = document.getElementById('loginForm');
-  var input = document.getElementById('secretCode');
-  if (form) {
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      window.startPortal();
-    });
-  }
-  if (input) {
-    input.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        window.startPortal();
+    if (error) error.textContent = '';
+
+    login.hidden = true;
+    login.setAttribute('aria-hidden', 'true');
+    login.classList.add('hidden');
+
+    portal.hidden = false;
+    portal.classList.remove('hidden');
+    portal.removeAttribute('aria-hidden');
+
+    // Paparan pertama selepas log masuk: hanya pemilihan Bidang/Topik/SK/SP.
+    ['setSelector', 'quiz', 'result', 'portalFooter'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.hidden = true;
+        el.classList.add('hidden');
       }
     });
+
+    input.value = '';
+    window.scrollTo(0, 0);
   }
-});
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('loginForm');
+    if (form) form.addEventListener('submit', startPortal);
+  });
+})();
 </script>
 </body>
 </html>
