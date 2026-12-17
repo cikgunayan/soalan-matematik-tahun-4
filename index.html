@@ -374,9 +374,44 @@ button { min-height:44px; touch-action:manipulation; }
   }
 </style>
 
+
+<style id="login-heading-added">
+  #loginScreen .login-heading {
+    width: min(92%, 900px);
+    margin: 0 auto;
+    padding: clamp(28px, 6vh, 58px) 16px 10px;
+    text-align: center;
+    color: #123b83;
+  }
+  #loginScreen .login-heading h1 {
+    margin: 0 0 9px;
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1.15;
+    font-weight: 900;
+    letter-spacing: .4px;
+  }
+  #loginScreen .login-heading p {
+    margin: 0;
+    color: #315b91;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 600;
+  }
+  #loginScreen .login-controls-wrap { margin-top: 18px !important; }
+  @media (max-width: 650px) {
+    #loginScreen .login-heading { padding-top: clamp(38px, 9vh, 70px); padding-bottom: 8px; }
+    #loginScreen .login-heading h1 { font-size: clamp(27px, 8vw, 36px); }
+    #loginScreen .login-heading p { font-size: clamp(15px, 4vw, 18px); }
+    #loginScreen .login-controls-wrap { margin-top: 10px !important; }
+  }
+</style>
+
 </head>
 <body>
 <section id="loginScreen" class="login-screen" aria-label="Paparan masuk portal">
+  <div class="login-heading">
+    <h1>MATEMATIK TAHUN 4</h1>
+    <p>Soalan Matematik Topik 1.0 hingga 8.0</p>
+  </div>
   <div class="login-controls-wrap">
     <form id="loginForm" class="login-form" autocomplete="off">
       <label for="secretCode">KOD RAHSIA</label>
