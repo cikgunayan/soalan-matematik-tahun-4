@@ -445,24 +445,38 @@ function load(){
  $("tp").textContent=bank[sp].tp;render();
 }
 function selectSet(n){setNo=n;index=0;score=0;locked=false;document.querySelectorAll("[data-set]").forEach(b=>{b.classList.toggle("active",Number(b.dataset.set)===n);b.classList.toggle("secondary",Number(b.dataset.set)!==n)});render()}
+function showSection(id){
+ const el=$(id);
+ if(!el) return;
+ el.hidden=false;
+ el.classList.remove("hidden");
+ el.style.removeProperty("display");
+}
+function hideSection(id){
+ const el=$(id);
+ if(!el) return;
+ el.hidden=true;
+ el.classList.add("hidden");
+ el.style.removeProperty("display");
+}
 function render(){
  const questions=bank[sp] && bank[sp].sets && bank[sp].sets[setNo-1];
  if(!questions || !questions.length){
-  $("quiz").hidden=true;$("quiz").classList.add("hidden");
-  $("setSelector").hidden=false;$("setSelector").classList.remove("hidden");
+  hideSection("quiz");
+  showSection("setSelector");
   $("question").textContent="Soalan untuk set ini belum tersedia.";
   return;
  }
  const q=questions[index];locked=false;
- $("quiz").hidden=false;$("quiz").classList.remove("hidden");
- $("result").hidden=true;$("result").classList.add("hidden");
- $("setSelector").hidden=false;$("setSelector").classList.remove("hidden");
+ showSection("quiz");
+ hideSection("result");
+ showSection("setSelector");
  $("spBadge").textContent="SP "+sp;$("setBadge").textContent=["SET 1 · ASAS","SET 2 · SEDERHANA","SET 3 · PENGAYAAN"][setNo-1];
  $("counter").textContent="Soalan "+(index+1)+" daripada "+questions.length;$("bar").style.width=((index/questions.length)*100)+"%";
  $("question").textContent=q[0];$("options").innerHTML="";$("feedback").className="feedback";$("feedback").textContent="";$("next").disabled=true;$("next").textContent=index===questions.length-1?"Lihat keputusan":"Soalan seterusnya";
  q[1].forEach((choice,i)=>{const btn=document.createElement("button");btn.type="button";btn.textContent=String.fromCharCode(65+i)+". "+choice;btn.addEventListener("click",()=>{if(locked)return;locked=true;const correct=i===q[2];if(correct)score++;document.querySelectorAll("#options button").forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add("selected")});$("feedback").className="feedback "+(correct?"good":"bad");$("feedback").textContent=(correct?"Betul! ":"Belum tepat. Jawapan: "+String.fromCharCode(65+q[2])+". ")+q[3];$("next").disabled=false;});$("options").appendChild(btn);});
 }
-function next(){if(!locked)return;const total=bank[sp].sets[setNo-1].length;if(index<total-1){index++;render();}else{$("quiz").hidden=true;$("quiz").classList.add("hidden");$("result").hidden=false;$("result").classList.remove("hidden");$("setSelector").hidden=false;$("setSelector").classList.remove("hidden");$("score").textContent=score+" / "+total;$("message").textContent=score===total?"Cemerlang! Semua jawapan betul.":score>=3?"Bagus! Teruskan latihan untuk meningkatkan penguasaan.":"Teruskan berlatih. Cuba semula set ini.";$("bar").style.width="100%";}}
+function next(){if(!locked)return;const total=bank[sp].sets[setNo-1].length;if(index<total-1){index++;render();}else{hideSection("quiz");showSection("result");showSection("setSelector");$("score").textContent=score+" / "+total;$("message").textContent=score===total?"Cemerlang! Semua jawapan betul.":score>=3?"Bagus! Teruskan latihan untuk meningkatkan penguasaan.":"Teruskan berlatih. Cuba semula set ini.";$("bar").style.width="100%";}}
 const areaTopics = {"Nombor dan Operasi": ["1.0", "2.0", "3.0"], "Sukatan dan Geometri": ["4.0", "5.0", "6.0"], "Perkaitan dan Algebra": ["7.0"], "Statistik dan Kebarangkalian": ["8.0"]};
 const topicNames = {"1.0":"1.0 Nombor Bulat dan Operasi Asas","2.0":"2.0 Pecahan, Perpuluhan dan Peratus","3.0":"3.0 Wang","4.0":"4.0 Masa dan Waktu","5.0":"5.0 Ukuran dan Sukatan","6.0":"6.0 Ruang","7.0":"7.0 Koordinat, Nisbah dan Kadaran","8.0":"8.0 Pengurusan Data"};
 const allSK = [{"value": "1.1", "text": "SK 1.1 – Nilai nombor"}, {"value": "1.2", "text": "SK 1.2 – Nombor genap dan nombor ganjil"}, {"value": "1.3", "text": "SK 1.3 – Anggaran"}, {"value": "1.4", "text": "SK 1.4 – Pembundaran"}, {"value": "1.5", "text": "SK 1.5 – Pola nombor"}, {"value": "1.6", "text": "SK 1.6 – Operasi asas"}, {"value": "1.7", "text": "SK 1.7 – Operasi bergabung"}, {"value": "1.8", "text": "SK 1.8 – Penggunaan anu"}, {"value": "1.9", "text": "SK 1.9 – Penyelesaian masalah"}, {"value": "2.1", "text": "SK 2.1 – Pecahan"}, {"value": "2.2", "text": "SK 2.2 – Perpuluhan"}, {"value": "2.3", "text": "SK 2.3 – Peratus"}, {"value": "2.4", "text": "SK 2.4 – Penyelesaian masalah"}, {"value": "3.1", "text": "SK 3.1 – Operasi asas melibatkan wang"}, {"value": "3.2", "text": "SK 3.2 – Operasi bergabung melibatkan wang"}, {"value": "3.3", "text": "SK 3.3 – Perancangan kewangan"}, {"value": "3.4", "text": "SK 3.4 – Pengurusan kewangan"}, {"value": "3.5", "text": "SK 3.5 – Mata wang"}, {"value": "3.6", "text": "SK 3.6 – Instrumen pembayaran"}, {"value": "3.7", "text": "SK 3.7 – Penyelesaian masalah wang"}, {"value": "4.1", "text": "SK 4.1 – Sistem 12 jam dan 24 jam"}, {"value": "4.2", "text": "SK 4.2 – Tempoh masa"}, {"value": "4.3", "text": "SK 4.3 – Anggaran masa"}, {"value": "4.4", "text": "SK 4.4 – Perkaitan dan penukaran unit masa"}, {"value": "4.5", "text": "SK 4.5 – Operasi masa"}, {"value": "4.6", "text": "SK 4.6 – Penyelesaian masalah masa dan waktu"}, {"value": "5.1", "text": "SK 5.1 – Panjang"}, {"value": "5.2", "text": "SK 5.2 – Jisim"}, {"value": "5.3", "text": "SK 5.3 – Isi padu cecair"}, {"value": "5.4", "text": "SK 5.4 – Penyelesaian masalah ukuran dan sukatan"}, {"value": "6.1", "text": "SK 6.1 – Sudut"}, {"value": "6.2", "text": "SK 6.2 – Garis selari dan garis serenjang"}, {"value": "6.3", "text": "SK 6.3 – Perimeter dan luas"}, {"value": "6.4", "text": "SK 6.4 – Isi padu kubus dan kuboid"}, {"value": "6.5", "text": "SK 6.5 – Penyelesaian masalah ruang"}, {"value": "7.1", "text": "SK 7.1 – Koordinat"}, {"value": "7.2", "text": "SK 7.2 – Nisbah"}, {"value": "7.3", "text": "SK 7.3 – Kadaran"}, {"value": "7.4", "text": "SK 7.4 – Penyelesaian masalah koordinat, nisbah dan kadaran"}, {"value": "8.1", "text": "SK 8.1 – Piktograf dan carta palang"}, {"value": "8.2", "text": "SK 8.2 – Penyelesaian masalah pengurusan data"}];
@@ -560,7 +574,7 @@ $("sp").addEventListener("change",load);document.querySelectorAll("[data-set]").
     // Skrin pertama hanya menunjukkan pemilihan Bidang, Topik, SK dan SP.
     ['setSelector', 'quiz', 'result', 'portalFooter'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) { el.hidden = true; el.classList.add('hidden'); el.style.setProperty('display', 'none', 'important'); }
+      if (el) { el.hidden = true; el.classList.add('hidden'); el.style.removeProperty('display'); }
     });
     input.value = '';
     window.scrollTo(0, 0);
