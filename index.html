@@ -383,7 +383,7 @@ button { min-height:44px; touch-action:manipulation; }
       <label for="secretCode">Masukkan Kod Rahsia</label>
       <input id="secretCode" type="password" inputmode="numeric" maxlength="10"
              placeholder="Masukkan kod rahsia" aria-label="Masukkan kod rahsia" required>
-      <button type="submit" id="startPortalButton">MASUK</button>
+      <button type="button" id="startPortalButton">MASUK</button>
       <p id="loginError" role="alert" aria-live="polite"></p>
     </form>
     <div class="login-credit">CIKGU NAYAN @ 2027</div>
@@ -502,7 +502,10 @@ $("sp").addEventListener("change",load);document.querySelectorAll("[data-set]").
 <script>
 (function () {
   function startPortal(event) {
-    if (event) event.preventDefault();
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
 
     var input = document.getElementById('secretCode');
     var error = document.getElementById('loginError');
@@ -510,44 +513,73 @@ $("sp").addEventListener("change",load);document.querySelectorAll("[data-set]").
     var portal = document.getElementById('portalContent');
 
     if (!input || !login || !portal) {
-      if (error) error.textContent = 'Paparan tidak dapat dimuatkan. Sila muat semula halaman.';
-      return;
+      if (error) error.textContent = 'Ralat paparan. Sila muat semula halaman.';
+      return false;
     }
 
     if (String(input.value || '').trim() !== '42027') {
       if (error) error.textContent = 'Kod rahsia tidak tepat. Sila cuba lagi.';
       input.value = '';
       input.focus();
-      return;
+      return false;
     }
 
     if (error) error.textContent = '';
 
+    // Tutup paparan log masuk dan buka kandungan portal secara jelas.
     login.hidden = true;
     login.setAttribute('aria-hidden', 'true');
     login.classList.add('hidden');
+    login.style.setProperty('display', 'none', 'important');
 
     portal.hidden = false;
+    portal.removeAttribute('hidden');
     portal.classList.remove('hidden');
-    portal.removeAttribute('aria-hidden');
+    portal.style.setProperty('display', 'block', 'important');
+    portal.style.setProperty('visibility', 'visible', 'important');
+    portal.style.setProperty('opacity', '1', 'important');
 
-    // Paparan pertama selepas log masuk: hanya pemilihan Bidang/Topik/SK/SP.
+    // Paparan pertama hanya menunjukkan pemilihan Bidang, Topik, SK dan SP.
     ['setSelector', 'quiz', 'result', 'portalFooter'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
         el.hidden = true;
         el.classList.add('hidden');
+        el.style.removeProperty('display');
       }
     });
 
     input.value = '';
     window.scrollTo(0, 0);
+    return false;
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  // Sediakan fungsi global sebagai sandaran untuk butang.
+  window.startPortal = startPortal;
+
+  function bindLogin() {
     var form = document.getElementById('loginForm');
-    if (form) form.addEventListener('submit', startPortal);
-  });
+    var button = document.getElementById('startPortalButton');
+    var input = document.getElementById('secretCode');
+
+    if (form) {
+      form.addEventListener('submit', startPortal);
+    }
+    if (button) {
+      button.addEventListener('click', startPortal);
+    }
+    if (input) {
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') startPortal(event);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindLogin, { once: true });
+  } else {
+    bindLogin();
+  }
 })();
 </script>
 </body>
