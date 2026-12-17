@@ -399,7 +399,7 @@ button { min-height:44px; touch-action:manipulation; }
 <div class="row"><div><label for="sk">Standard Kandungan</label><select id="sk" disabled><option value="">— Pilih Topik dahulu —</option></select></div></div>
 <h2 style="margin-top:24px">4. Standard Pembelajaran</h2>
 <div class="sp-selection-row">
-  <div class="sp-select-wrap"><label for="sp">Standard Pembelajaran</label><select id="sp" disabled><option value="">— Pilih Standard Kandungan dahulu —</option></select></div>
+  <div class="sp-select-wrap"><label for="sp">Standard Pembelajaran</label><select id="sp" disabled onchange="window.__portalSelectSP && window.__portalSelectSP(this.value)"><option value="">— Pilih Standard Kandungan dahulu —</option></select></div>
   <div class="spi-wrap"><label>Standard Prestasi berkaitan</label><div id="tp" class="spi-text" aria-live="polite">Pilih Standard Pembelajaran untuk melihat padanan Standard Prestasi.</div></div>
 </div>
 </section>
@@ -701,5 +701,56 @@ $("sp").addEventListener("change",load);document.querySelectorAll("[data-set]").
     #loginScreen .login-form {padding:24px 18px!important}
   }
 </style>
-\n</body>
+\n
+<script id="reliable-sp-selection-fix">
+(function () {
+  function reveal(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = false;
+    el.removeAttribute('hidden');
+    el.classList.remove('hidden');
+    el.style.setProperty('display', 'block', 'important');
+    el.style.setProperty('visibility', 'visible', 'important');
+  }
+  window.__portalSelectSP = function (value) {
+    var message = document.getElementById('spSelectionDiagnostic');
+    if (!value) return;
+    if (typeof bank === 'undefined' || !bank[value]) {
+      if (!message) {
+        message = document.createElement('p');
+        message.id = 'spSelectionDiagnostic';
+        message.style.cssText = 'padding:12px;background:#fff7ed;color:#9a3412;border-radius:10px;';
+        document.getElementById('setSelector').after(message);
+      }
+      message.textContent = 'Soalan bagi ' + value + ' belum dipadankan dalam bank soalan. Sila maklumkan kepada pentadbir portal.';
+      message.hidden = false;
+      return;
+    }
+    if (message) message.hidden = true;
+    sp = value;
+    setNo = 1; index = 0; score = 0; locked = false;
+    document.getElementById('tp').textContent = bank[value].tp || 'Standard Prestasi belum ditetapkan.';
+    document.querySelectorAll('[data-set]').forEach(function (b) {
+      var active = b.dataset.set === '1';
+      b.classList.toggle('active', active);
+      b.classList.toggle('secondary', !active);
+    });
+    reveal('setSelector');
+    reveal('portalFooter');
+    if (typeof render === 'function') render();
+    reveal('quiz');
+    reveal('setSelector');
+    document.getElementById('quiz').scrollIntoView({behavior:'smooth', block:'start'});
+  };
+  // Bind both change and input events as a fallback for browsers/mobile select controls.
+  var spSelect = document.getElementById('sp');
+  if (spSelect) {
+    spSelect.addEventListener('change', function () { window.__portalSelectSP(this.value); });
+    spSelect.addEventListener('input', function () { window.__portalSelectSP(this.value); });
+  }
+})();
+</script>
+
+</body>
 </html>
