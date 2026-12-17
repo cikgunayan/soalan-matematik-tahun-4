@@ -502,84 +502,61 @@ $("sp").addEventListener("change",load);document.querySelectorAll("[data-set]").
 <script>
 (function () {
   function startPortal(event) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
-
+    if (event) { event.preventDefault(); event.stopPropagation(); }
     var input = document.getElementById('secretCode');
     var error = document.getElementById('loginError');
     var login = document.getElementById('loginScreen');
     var portal = document.getElementById('portalContent');
-
     if (!input || !login || !portal) {
-      if (error) error.textContent = 'Ralat paparan. Sila muat semula halaman.';
+      if (error) error.textContent = 'Ralat: elemen log masuk atau portal tidak ditemui.';
       return false;
     }
-
     if (String(input.value || '').trim() !== '42027') {
       if (error) error.textContent = 'Kod rahsia tidak tepat. Sila cuba lagi.';
-      input.value = '';
-      input.focus();
-      return false;
+      input.value = ''; input.focus(); return false;
     }
-
     if (error) error.textContent = '';
 
-    // Tutup paparan log masuk dan buka kandungan portal secara jelas.
+    // Sembunyikan skrin log masuk.
     login.hidden = true;
     login.setAttribute('aria-hidden', 'true');
-    login.classList.add('hidden');
-    login.style.setProperty('display', 'none', 'important');
+    login.style.cssText = 'display:none !important;';
 
+    // Paksa bekas portal dan kandungan utamanya kelihatan.
     portal.hidden = false;
     portal.removeAttribute('hidden');
     portal.classList.remove('hidden');
-    portal.style.setProperty('display', 'block', 'important');
-    portal.style.setProperty('visibility', 'visible', 'important');
-    portal.style.setProperty('opacity', '1', 'important');
+    portal.removeAttribute('aria-hidden');
+    portal.style.cssText = 'display:block !important; visibility:visible !important; opacity:1 !important; position:relative !important; width:100% !important; min-height:100vh !important;';
+    var main = portal.querySelector('main');
+    if (main) main.style.cssText = 'display:block !important; visibility:visible !important; opacity:1 !important;';
+    var firstPanel = portal.querySelector('main > section.panel');
+    if (firstPanel) {
+      firstPanel.hidden = false;
+      firstPanel.classList.remove('hidden');
+      firstPanel.style.cssText = 'display:block !important; visibility:visible !important; opacity:1 !important;';
+    }
 
-    // Paparan pertama hanya menunjukkan pemilihan Bidang, Topik, SK dan SP.
+    // Skrin pertama hanya menunjukkan pemilihan Bidang, Topik, SK dan SP.
     ['setSelector', 'quiz', 'result', 'portalFooter'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) {
-        el.hidden = true;
-        el.classList.add('hidden');
-        el.style.removeProperty('display');
-      }
+      if (el) { el.hidden = true; el.classList.add('hidden'); el.style.setProperty('display', 'none', 'important'); }
     });
-
     input.value = '';
     window.scrollTo(0, 0);
     return false;
   }
-
-  // Sediakan fungsi global sebagai sandaran untuk butang.
   window.startPortal = startPortal;
-
-  function bindLogin() {
+  function bind() {
     var form = document.getElementById('loginForm');
     var button = document.getElementById('startPortalButton');
     var input = document.getElementById('secretCode');
-
-    if (form) {
-      form.addEventListener('submit', startPortal);
-    }
-    if (button) {
-      button.addEventListener('click', startPortal);
-    }
-    if (input) {
-      input.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') startPortal(event);
-      });
-    }
+    if (form) form.addEventListener('submit', startPortal);
+    if (button) button.addEventListener('click', startPortal);
+    if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') startPortal(e); });
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindLogin, { once: true });
-  } else {
-    bindLogin();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once:true });
+  else bind();
 })();
 </script>
 </body>
